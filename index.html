@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>AIM ARENA — 에임 반응속도 테스트 · 30초 플릭샷 챌린지 · FPS 감도 변환기</title>
+<meta name="description" content="발로란트·CS2·에이펙스 레전드·오버워치 2 감도를 한 번에 변환하고, 반응속도 테스트와 30초 플릭샷 챌린지로 내 에임 티어를 확인하세요. 설치 없이 브라우저에서 바로." />
+<meta name="theme-color" content="#06070a" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="AIM ARENA — 에임 반응속도 & 플릭샷 챌린지" />
+<meta property="og:description" content="내 반응속도 티어와 플릭샷 점수, 그리고 FPS 감도·eDPI·cm/360°까지 한 페이지에서." />
+<meta name="twitter:card" content="summary" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23FF4655' stroke-width='5'/%3E%3Cpath d='M32 1v15M32 48v15M1 32h15M48 32h15' stroke='%23FF4655' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%2300F0FF'/%3E%3C/svg%3E" />
+<style>
+:root{
+  --bg:#06070a; --bg2:#090c11;
+  --panel:#0c1118; --panel2:#0a0f15;
+  --line:#1a2431; --line2:#25313f;
+  --red:#FF4655; --red-dk:#c1121f; --cyan:#00F0FF; --green:#4dffa6;
+  --txt:#e9eef6; --muted:#8695a8; --dim:#586575;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
+  --sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Helvetica Neue", Arial, sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;background:var(--bg);color:var(--txt);
+  font-family:var(--sans);line-height:1.5;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;touch-action:manipulation}
+a{color:inherit}
+::selection{background:rgba(255,70,85,.35);color:#fff}
+
+/* ---------- backdrop ---------- */
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(0,240,255,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,240,255,.05) 1px, transparent 1px);
+  background-size:48px 48px;
+  -webkit-mask-image:radial-gradient(ellipse 90% 65% at 50% 0%, #000 15%, transparent 78%);
+  mask-image:radial-gradient(ellipse 90% 65% at 50% 0%, #000 15%, transparent 78%);
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 40% at 50% -10%, rgba(255,70,85,.16), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 90% 110%, rgba(0,240,255,.07), transparent 70%);
+}
+
+/* ---------- header ---------- */
+.top{
+  position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;
+  gap:16px;padding:12px clamp(12px,3vw,28px);
+  background:rgba(6,8,12,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(255,70,85,.16);
+}
+.top::after{
+  content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
+  background:linear-gradient(90deg,transparent 5%,var(--red) 35%,var(--cyan) 65%,transparent 95%);
+  opacity:.5;
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{
+  width:40px;height:40px;flex:0 0 auto;display:grid;place-items:center;
+  border:1px solid rgba(255,70,85,.38);border-radius:3px;
+  background:linear-gradient(160deg,rgba(255,70,85,.14),rgba(255,70,85,.02));
+  box-shadow:0 0 18px rgba(255,70,85,.15) inset;
+}
+.logo svg{width:26px;height:26px;display:block}
+.brand-txt{display:flex;flex-direction:column;line-height:1;min-width:0}
+.brand-txt strong{font-size:18px;letter-spacing:.08em;font-weight:900;white-space:nowrap}
+.brand-txt strong span{color:var(--red)}
+.brand-txt em{font-style:normal;font-size:9px;letter-spacing:.26em;color:var(--dim);margin-top:6px;white-space:nowrap}
+.tabs{
+  display:flex;gap:4px;padding:3px;border:1px solid var(--line);
+  border-radius:4px;background:rgba(8,11,16,.7);
+}
+.tab{
+  position:relative;border:0;background:transparent;color:var(--muted);
+  padding:9px 16px;border-radius:3px;font-size:13.5px;font-weight:700;letter-spacing:.01em;
+  cursor:pointer;white-space:nowrap;transition:color .15s,background .15s;
+}
+.tab:hover{color:#cfd8e3}
+.tab .num{font-family:var(--mono);font-size:10px;color:var(--dim);margin-right:6px}
+.tab.active{color:#fff;background:linear-gradient(180deg,rgba(255,70,85,.20),rgba(255,70,85,.05));box-shadow:inset 0 0 0 1px rgba(255,70,85,.35)}
+.tab.active .num{color:var(--red)}
+.tab .dot{position:absolute;left:50%;bottom:-4px;width:18px;height:2px;transform:translateX(-50%);background:var(--red);box-shadow:0 0 10px var(--red);opacity:0;transition:opacity .2s}
+.tab.active .dot{opacity:1}
+
+/* ---------- layout ---------- */
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:clamp(16px,2.6vw,28px) clamp(12px,3vw,28px) 40px}
+.panel{display:none;animation:panelIn .28s ease both}
+.panel.active{display:block}
+@keyframes panelIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.grid-2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,.85fr);gap:16px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+
+.card{
+  position:relative;background:linear-gradient(180deg,rgba(17,23,32,.94),rgba(9,13,19,.94));
+  border:1px solid var(--line);border-radius:4px;padding:16px;
+  box-shadow:0 14px 40px rgba(0,0,0,.35);
+}
+.card::before,.card::after{content:"";position:absolute;width:12px;height:12px;pointer-events:none;opacity:.8}
+.card::before{top:-1px;left:-1px;border-top:1px solid var(--red);border-left:1px solid var(--red)}
+.card::after{bottom:-1px;right:-1px;border-bottom:1px solid var(--cyan);border-right:1px solid var(--cyan)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.head-left{min-width:0}
+.head-right{display:flex;align-items:center;gap:8px}
+.eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:var(--dim);text-transform:uppercase}
+.live-dot{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;color:var(--cyan)}
+.live-dot::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);animation:blink 1.6s ease-in-out infinite}
+.hint-inline{font-size:11px;color:var(--dim)}
+.panel-title{margin:2px 0 0;font-size:clamp(20px,2.4vw,26px);font-weight:900;letter-spacing:-.01em}
+.card-desc{margin:0 0 16px;font-size:13px;color:var(--muted);line-height:1.6}
+.fine{margin:10px 0 0;font-size:11px;line-height:1.65;color:var(--dim)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* ---------- buttons / controls ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:1px solid transparent;border-radius:3px;padding:11px 20px;min-height:44px;
+  font-weight:800;font-size:14px;letter-spacing:.02em;cursor:pointer;
+  transition:transform .12s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(180deg,#ff5b69,#e2283a);color:#fff;box-shadow:0 8px 24px rgba(255,70,85,.28),inset 0 1px 0 rgba(255,255,255,.22)}
+.btn.primary:hover{box-shadow:0 12px 30px rgba(255,70,85,.38),inset 0 1px 0 rgba(255,255,255,.22)}
+.btn.ghost{background:rgba(0,240,255,.05);border-color:rgba(0,240,255,.32);color:var(--cyan)}
+.btn.ghost:hover{background:rgba(0,240,255,.12)}
+.btn.dark{background:#0b1118;border-color:var(--line2);color:#c8d4e2}
+.btn.dark:hover{border-color:#38495b}
+.btn.sm{min-height:36px;padding:7px 12px;font-size:12px;border-radius:2px}
+.link-btn{border:0;background:none;color:var(--dim);font-size:11px;cursor:pointer;padding:2px 4px;text-decoration:underline;text-underline-offset:3px}
+.link-btn:hover{color:var(--muted)}
+
+.seg{display:inline-flex;background:#080c11;border:1px solid var(--line);border-radius:3px;padding:3px;gap:3px}
+.seg button{
+  border:0;background:transparent;color:var(--muted);padding:7px 13px;border-radius:2px;
+  font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;
+  transition:color .15s,background .15s,box-shadow .15s;
+}
+.seg button:hover{color:#d4dde8}
+.seg button.active{background:linear-gradient(180deg,#1b2431,#121923);color:#fff;box-shadow:inset 0 0 0 1px #2b3a49}
+.icon-btn{
+  width:38px;height:38px;display:grid;place-items:center;flex:0 0 auto;
+  background:#080c11;border:1px solid var(--line);border-radius:3px;color:var(--muted);cursor:pointer;
+  transition:color .15s,border-color .15s,background .15s;
+}
+.icon-btn:hover{color:#fff;border-color:#33424f}
+.icon-btn svg{width:18px;height:18px;display:block}
+.icon-btn .i-off{display:none}
+.icon-btn[aria-pressed="true"]{color:var(--red);border-color:rgba(255,70,85,.45)}
+.icon-btn[aria-pressed="true"] .i-on{display:none}
+.icon-btn[aria-pressed="true"] .i-off{display:block}
+
+/* ---------- reaction stage ---------- */
+.stage{
+  position:relative;display:grid;place-items:center;text-align:center;
+  min-height:clamp(340px,46vh,470px);padding:30px 22px 54px;overflow:hidden;
+  border:1px solid var(--line2);border-radius:4px;outline:none;
+  user-select:none;-webkit-user-select:none;touch-action:none;cursor:crosshair;
+  background:radial-gradient(circle at 50% 45%, #101d28 0%, #080c12 62%, #05070a 100%);
+  transition:background .08s linear, box-shadow .18s ease, border-color .18s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.stage:focus-visible{box-shadow:0 0 0 2px rgba(0,240,255,.35)}
+.stage[data-state="wait"]{
+  background:radial-gradient(circle at 50% 50%, #4a0e19 0%, #24060c 58%, #090205 100%);
+  border-color:#5d1420;box-shadow:inset 0 0 70px rgba(255,70,85,.12);
+}
+.stage[data-state="go"]{
+  background:radial-gradient(circle at 50% 50%, #8bfdff 0%, #00ecfa 42%, #00a7b8 100%);
+  border-color:#a8feff;box-shadow:0 0 70px rgba(0,240,255,.45), inset 0 0 90px rgba(255,255,255,.25);
+}
+.stage[data-state="early"]{
+  background:radial-gradient(circle at 50% 50%, #5d0a12 0%, #2a0408 60%, #0a0103 100%);
+  border-color:var(--red);
+}
+.stage[data-state="round-result"],.stage[data-state="session-done"]{
+  background:radial-gradient(circle at 50% 45%, #0b1a23 0%, #060b10 65%, #04060a 100%);
+  border-color:#2a3b4c;
+}
+.stage-scan{
+  position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:repeating-linear-gradient(0deg, rgba(255,255,255,.028) 0 1px, transparent 1px 3px);
+  mix-blend-mode:overlay;
+}
+.bracket{position:absolute;width:22px;height:22px;border:2px solid var(--red);opacity:.7;pointer-events:none;transition:border-color .15s}
+.bracket.tl{top:10px;left:10px;border-right:0;border-bottom:0}
+.bracket.tr{top:10px;right:10px;border-left:0;border-bottom:0}
+.bracket.bl{bottom:10px;left:10px;border-right:0;border-top:0}
+.bracket.br{bottom:10px;right:10px;border-left:0;border-top:0}
+.stage[data-state="go"] .bracket{border-color:#053039;opacity:.5}
+.focus-ring{
+  position:absolute;left:50%;top:50%;width:min(270px,52%);aspect-ratio:1;transform:translate(-50%,-50%);
+  border:1px solid rgba(0,240,255,.10);border-radius:50%;pointer-events:none;
+  opacity:.85;transition:opacity .15s;
+}
+.focus-ring::before,.focus-ring::after{content:"";position:absolute;background:rgba(0,240,255,.16)}
+.focus-ring::before{left:50%;top:-13%;width:1px;height:126%;transform:translateX(-.5px)}
+.focus-ring::after{top:50%;left:-13%;height:1px;width:126%;transform:translateY(-.5px)}
+.stage[data-state="go"] .focus-ring,.stage[data-state="early"] .focus-ring{opacity:0}
+.stage-body{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:640px}
+.stage-tag{
+  font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--muted);
+  border:1px solid rgba(134,149,168,.28);padding:4px 10px;border-radius:2px;
+  transition:color .12s,border-color .12s;
+}
+.stage-title{
+  margin:0;font-size:clamp(28px,4.6vw,52px);font-weight:900;letter-spacing:-.02em;line-height:1.04;
+  color:#fff;text-shadow:0 0 30px rgba(0,240,255,.18);
+  word-break:keep-all;
+}
+.stage[data-state="round-result"] .stage-title,
+.stage[data-state="session-done"] .stage-title{
+  font-family:var(--mono);font-size:clamp(44px,8vw,84px);letter-spacing:-.04em;
+  color:#fff;text-shadow:0 0 34px rgba(0,240,255,.35);
+}
+.stage[data-state="wait"] .stage-title{color:#ffa7b0;animation:breathe 1.4s ease-in-out infinite}
+.stage[data-state="go"] .stage-title{color:#03171d;font-size:clamp(40px,8vw,96px);text-shadow:none}
+.stage[data-state="early"] .stage-title{color:#ff8f9a}
+@keyframes breathe{0%,100%{opacity:.65}50%{opacity:1}}
+.stage-sub{
+  margin:0;font-size:clamp(12.5px,1.6vw,15px);color:var(--muted);line-height:1.6;max-width:520px;word-break:keep-all;
+}
+.stage[data-state="go"] .stage-sub{color:#053640;font-weight:700}
+.stage[data-state="early"] .stage-sub{color:#e6a2a9}
+.stage-foot{
+  position:absolute;left:16px;right:16px;bottom:13px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:var(--dim);z-index:2;
+}
+.stage[data-state="go"] .stage-foot{color:#06454f}
+.stage-round{color:var(--muted)}
+.stage[data-state="go"] .stage-round{color:#06454f}
+.stage-note{margin:10px 2px 0;font-size:11px;color:var(--dim);line-height:1.7}
+.stage-note b{color:var(--muted);font-weight:600;white-space:nowrap}
+
+/* ---------- tier card ---------- */
+.tier-card{overflow:hidden;--tier:#39485a}
+.tier-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--tier);box-shadow:0 0 20px var(--tier);transition:background .3s,box-shadow .3s}
+.tier-line{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.tier-name{font-size:clamp(28px,3.4vw,36px);font-weight:900;letter-spacing:-.02em;color:var(--tier);transition:color .3s}
+.tier-en{font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:var(--dim)}
+.tier-range{margin-top:4px;font-size:11.5px;color:var(--muted)}
+.meter{margin-top:12px;height:6px;border:1px solid var(--line);background:#060a0f;border-radius:2px;overflow:hidden}
+.meter span{display:block;height:100%;width:0;background:var(--tier);box-shadow:0 0 12px var(--tier);transition:width .45s cubic-bezier(.2,.8,.2,1),background .3s}
+.ladder{margin-top:14px;display:flex;flex-direction:column;gap:2px}
+.ladder-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 7px;border-radius:2px;font-size:11px;color:var(--dim);border:1px solid transparent;transition:color .2s,background .2s,border-color .2s}
+.ladder-row .nm{display:flex;align-items:center;gap:7px;font-weight:600}
+.ladder-row .nm i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:0 0 auto}
+.ladder-row b{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.02em}
+.ladder-row.on{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.07);color:#fff}
+
+.stat-line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed rgba(37,49,63,.7);font-size:12.5px;color:var(--muted)}
+.stat-line:last-of-type{border-bottom:0}
+.stat-line strong{font-family:var(--mono);font-size:15px;color:#fff;font-weight:700}
+.attempts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;min-height:26px}
+.chip{
+  display:inline-flex;align-items:baseline;gap:1px;
+  font-family:var(--mono);font-size:12px;font-weight:700;color:#fff;
+  border:1px solid var(--c,#2b3a49);background:rgba(255,255,255,.03);
+  padding:3px 7px;border-radius:2px;
+}
+.chip em{font-style:normal;font-size:9px;color:var(--muted);margin-left:2px}
+.tip-card p{margin:6px 0 0;font-size:12px;line-height:1.7;color:var(--muted)}
+.tip-card b{color:#dfe8f2;font-weight:600}
+
+/* ---------- flick arena ---------- */
+.hud{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.hud-cell{background:var(--panel2);border:1px solid var(--line);border-radius:3px;padding:8px 10px;min-width:0;position:relative;overflow:hidden}
+.hud-cell::after{content:"";position:absolute;left:0;top:0;width:100%;height:1px;background:linear-gradient(90deg,rgba(0,240,255,.35),transparent 70%);opacity:.5}
+.hud-cell span{display:block;font-size:9.5px;letter-spacing:.16em;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud-cell b{display:block;font-family:var(--mono);font-size:clamp(15px,2vw,21px);font-weight:700;color:#fff;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud-cell.warn b{color:var(--red);animation:blink .55s steps(2) infinite}
+.hud-cell b.hot{color:var(--cyan);text-shadow:0 0 14px rgba(0,240,255,.65)}
+.arena{
+  position:relative;height:clamp(320px,54vh,520px);border:1px solid var(--line2);border-radius:4px;
+  overflow:hidden;background:#05070a;touch-action:none;cursor:crosshair;
+  -webkit-tap-highlight-color:transparent;
+}
+.arena canvas{display:block;width:100%;height:100%}
+.arena-overlay{
+  position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:18px;
+  background:radial-gradient(circle at 50% 46%, rgba(6,11,17,.36), rgba(3,5,8,.74) 78%),
+             linear-gradient(rgba(255,70,85,.04), rgba(0,240,255,.03));
+  backdrop-filter:blur(2.5px);-webkit-backdrop-filter:blur(2.5px);text-align:center;
+  transition:background .2s ease;
+}
+.arena-overlay[data-mode="result"]{
+  background:radial-gradient(circle at 50% 46%, rgba(6,11,17,.88), rgba(2,4,6,.96));
+}
+.ov-intro,.ov-result,.ov-pause{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:430px;width:100%}
+.ov-intro{position:relative;padding:28px 38px;border:1px solid rgba(255,70,85,.24);border-radius:4px;
+  background:linear-gradient(180deg, rgba(13,19,27,.90), rgba(6,9,14,.92));
+  box-shadow:0 26px 60px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.02);}
+.ov-intro::before{content:"";position:absolute;top:-1px;left:-1px;width:16px;height:16px;border-top:1px solid var(--red);border-left:1px solid var(--red);pointer-events:none}
+.ov-intro::after{content:"";position:absolute;bottom:-1px;right:-1px;width:16px;height:16px;border-bottom:1px solid var(--cyan);border-right:1px solid var(--cyan);pointer-events:none}
+.ov-intro>*{position:relative}
+.ov-kicker{font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--red)}
+.ov-title{margin:0;font-size:clamp(24px,3.4vw,32px);font-weight:900;letter-spacing:-.02em}
+.ov-desc{margin:0;font-size:13px;line-height:1.7;color:var(--muted)}
+.ov-best{font-family:var(--mono);font-size:11.5px;color:var(--muted);border:1px solid var(--line);padding:5px 12px;border-radius:2px;background:#080c11}
+.ov-best b{color:var(--cyan);font-size:13px}
+.ov-hint{font-size:10.5px;color:var(--dim);letter-spacing:.06em}
+.ov-count{
+  font-family:var(--mono);font-size:clamp(86px,16vw,150px);font-weight:900;color:#fff;
+  text-shadow:0 0 60px rgba(0,240,255,.55);line-height:1;
+}
+.ov-count.pop{animation:countPop .42s cubic-bezier(.2,.9,.2,1)}
+@keyframes countPop{from{transform:scale(1.35);opacity:.2}to{transform:scale(1);opacity:1}}
+.arena-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:11.5px;color:var(--muted)}
+.arena-foot b{color:#fff;font-family:var(--mono)}
+
+.result-card{
+  display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;max-width:420px;
+  border:1px solid rgba(255,70,85,.28);border-radius:4px;padding:20px 18px;
+  background:linear-gradient(180deg,rgba(16,22,31,.97),rgba(8,11,16,.97));
+  box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.03);
+}
+.result-eyebrow{font-family:var(--mono);font-size:9.5px;letter-spacing:.3em;color:var(--dim)}
+.result-tier{font-size:clamp(26px,4vw,34px);font-weight:900;letter-spacing:-.02em;color:var(--cyan);margin-top:-2px}
+.result-tier-en{font-family:var(--mono);font-size:9.5px;letter-spacing:.26em;color:var(--dim);margin-top:-4px}
+.result-score{font-family:var(--mono);font-size:clamp(34px,6vw,46px);font-weight:900;color:#fff;line-height:1.1;letter-spacing:-.03em}
+.result-score em{font-style:normal;font-size:12px;letter-spacing:.2em;color:var(--red);margin-left:6px;vertical-align:middle}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;width:100%;background:var(--line);border:1px solid var(--line);border-radius:2px;overflow:hidden;margin:6px 0 2px}
+.result-grid>div{display:flex;flex-direction:column;gap:2px;background:#080c11;padding:8px 12px;text-align:left}
+.result-grid span{font-size:10px;color:var(--dim);letter-spacing:.08em}
+.result-grid b{font-family:var(--mono);font-size:14px;color:#fff}
+.result-actions{display:flex;gap:8px;width:100%;margin-top:4px}
+.result-actions .btn{flex:1;padding-left:8px;padding-right:8px;font-size:12px;white-space:nowrap}
+.result-note{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--green);min-height:14px}
+.result-note.muted{color:var(--dim)}
+
+/* ---------- sensitivity ---------- */
+.grid-sens{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:16px;align-items:start}
+.field{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.field>span{font-size:10.5px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+select,input[type="number"],input[type="text"]{
+  width:100%;background:#060a0f;border:1px solid var(--line2);border-radius:3px;
+  color:#fff;padding:11px 12px;font-family:var(--mono);font-size:16px;font-weight:600;
+  outline:none;transition:border-color .15s,box-shadow .15s;
+  -moz-appearance:textfield;appearance:none;
+}
+select{
+  font-family:var(--sans);font-weight:700;font-size:14px;padding-right:36px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%238695a8' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 13px center;background-size:11px;
+}
+input[type="number"]::-webkit-outer-spin-button,input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+select:focus,input:focus{border-color:rgba(0,240,255,.55);box-shadow:0 0 0 3px rgba(0,240,255,.10)}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.presets button{
+  font-family:var(--mono);font-size:11px;color:var(--muted);background:#080c11;
+  border:1px solid var(--line);border-radius:2px;padding:4px 9px;cursor:pointer;
+}
+.presets button:hover{color:var(--cyan);border-color:rgba(0,240,255,.4)}
+.metric-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.metric{background:#060a0f;border:1px solid var(--line2);border-radius:3px;padding:10px 12px}
+.metric span{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase}
+.metric strong{display:block;font-family:var(--mono);font-size:clamp(20px,2.6vw,25px);font-weight:800;color:var(--cyan);letter-spacing:-.02em;margin-top:2px}
+.metric em{display:block;font-style:normal;font-size:10px;color:var(--dim);margin-top:2px}
+.sens-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sens-card{
+  position:relative;display:flex;flex-direction:column;gap:3px;text-align:left;
+  background:var(--panel2);border:1px solid var(--line);border-radius:3px;padding:12px 13px;
+  cursor:pointer;transition:border-color .15s,transform .15s,box-shadow .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.sens-card:hover{border-color:#334454;transform:translateY(-1px);box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.sens-card:active{transform:none}
+.sens-card.active{border-color:rgba(255,70,85,.65);box-shadow:inset 0 0 0 1px rgba(255,70,85,.16),0 8px 22px rgba(0,0,0,.35)}
+.sc-game{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--muted);letter-spacing:.01em;padding-right:36px}
+.sc-game i{width:7px;height:7px;border-radius:50%;display:inline-block;flex:0 0 auto;box-shadow:0 0 8px currentColor}
+.sc-mini{display:none}
+.sc-val{font-family:var(--mono);font-size:clamp(21px,2.6vw,27px);font-weight:800;color:#fff;letter-spacing:-.02em;line-height:1.2}
+.sc-sub{font-family:var(--mono);font-size:10.5px;color:var(--dim)}
+.sc-badge{
+  position:absolute;top:9px;right:9px;font-size:9px;letter-spacing:.14em;color:var(--red);
+  border:1px solid rgba(255,70,85,.45);border-radius:2px;padding:2px 5px;
+}
+.guide{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+.guide-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.guide-scale{font-family:var(--mono);font-size:10px;color:var(--dim)}
+.guide-row{display:grid;grid-template-columns:48px minmax(0,1fr) 66px;gap:10px;align-items:center;padding:6px 0}
+.gr-name{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:var(--muted)}
+.gr-track{position:relative;height:10px;background:#060a0f;border:1px solid var(--line);border-radius:2px}
+.gr-band{
+  position:absolute;top:-1px;bottom:-1px;left:0;width:0;border-radius:2px;
+  background:linear-gradient(90deg,rgba(255,255,255,.04),var(--c));
+  opacity:.42;border-left:1px solid var(--c);border-right:1px solid var(--c);
+  transition:left .35s ease,width .35s ease;
+}
+.gr-mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff;box-shadow:0 0 9px #fff;left:0;opacity:0;transition:left .25s ease,opacity .2s;border-radius:1px}
+.gr-mark.on{opacity:1}
+.gr-cm{font-family:var(--mono);font-size:10px;color:var(--dim);text-align:right;white-space:nowrap}
+.guide-axis{display:grid;grid-template-columns:48px minmax(0,1fr) 66px;gap:10px;margin-top:2px}
+.guide-axis .inner{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;color:var(--dim);opacity:.7}
+.verdict{
+  display:flex;align-items:center;gap:8px;margin-top:10px;padding:9px 12px;
+  border:1px solid var(--line);border-radius:3px;background:#080c11;
+  font-size:12px;color:var(--muted);line-height:1.5;
+}
+.verdict::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--dim);flex:0 0 auto}
+.verdict.good{border-color:rgba(0,240,255,.28);color:#bdeef4}
+.verdict.good::before{background:var(--cyan);box-shadow:0 0 9px var(--cyan)}
+.verdict.warn{border-color:rgba(255,70,85,.28);color:#f5c3c8}
+.verdict.warn::before{background:var(--red);box-shadow:0 0 9px var(--red)}
+
+/* ---------- footer / toast ---------- */
+.foot{
+  position:relative;z-index:1;max-width:1180px;margin:0 auto;
+  padding:0 clamp(12px,3vw,28px) calc(34px + env(safe-area-inset-bottom,0px));color:var(--dim);font-size:11px;line-height:1.8;
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+}
+.foot b{color:var(--muted);font-weight:600}
+#toast{
+  position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:60;
+  transform:translate(-50%,16px);opacity:0;pointer-events:none;
+  background:rgba(10,15,21,.96);border:1px solid rgba(0,240,255,.35);border-radius:3px;
+  padding:10px 18px;font-size:12.5px;color:#dff8fb;box-shadow:0 12px 40px rgba(0,0,0,.6);
+  transition:transform .22s ease,opacity .22s ease;max-width:calc(100vw - 32px);text-align:center;
+}
+#toast.show{transform:translate(-50%,0);opacity:1}
+
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  .grid-2,.grid-sens{grid-template-columns:minmax(0,1fr)}
+  .stack{order:2}
+  .tier-card{order:0}
+}
+@media (max-width:720px){
+  .top{flex-direction:column;align-items:stretch;gap:10px;padding:10px 12px 11px}
+  .brand{justify-content:center}
+  .brand-txt{align-items:flex-start}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
+  .tab{padding:9px 4px;font-size:12px;text-align:center}
+  .tab .num{display:none}
+  .wrap{padding-top:14px}
+  .card{padding:13px}
+  .hud{gap:5px}
+  .hud-cell{padding:6px 6px}
+  .hud-cell span{font-size:8px;letter-spacing:.06em}
+  .hud-cell b{font-size:13.5px}
+  .arena{height:clamp(300px,50vh,440px)}
+  .stage{padding:24px 16px 50px}
+  .result-card{padding:16px 13px}
+  .result-actions{flex-direction:column}
+  .result-actions .btn{width:100%}
+  .head-right{width:100%;justify-content:space-between}
+  .head-right .seg{flex:1}
+  .head-right .seg button{flex:1}
+  .ov-intro,.ov-result,.ov-pause{width:100%}
+  .ov-intro{padding:20px 18px}
+  .result-grid>div{padding:7px 10px}
+  .sens-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .metric-row{gap:8px}
+  .foot{flex-direction:column;gap:4px}
+}
+@media (max-width:420px){
+  .hud-cell b{font-size:12.5px}
+  .sens-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .sens-card{padding:10px 11px}
+  .sc-full{display:none}
+  .sc-mini{display:inline}
+  .sc-val{font-size:20px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 64 64" fill="none">
+        <circle cx="32" cy="32" r="19" stroke="#FF4655" stroke-width="3"/>
+        <circle cx="32" cy="32" r="8" stroke="#00F0FF" stroke-width="2"/>
+        <path d="M32 3v13M32 48v13M3 32h13M48 32h13" stroke="#FF4655" stroke-width="3"/>
+        <circle cx="32" cy="32" r="2.2" fill="#00F0FF"/>
+      </svg>
+    </span>
+    <span class="brand-txt">
+      <strong>AIM<span>ARENA</span></strong>
+      <em>FPS AIM LAB</em>
+    </span>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="메뉴">
+    <button class="tab active" id="tab-reaction" data-tab="reaction" role="tab" aria-selected="true" aria-controls="panel-reaction">
+      <span class="num">01</span>반응속도<span class="dot"></span>
+    </button>
+    <button class="tab" id="tab-flick" data-tab="flick" role="tab" aria-selected="false" aria-controls="panel-flick" tabindex="-1">
+      <span class="num">02</span>플릭 아레나<span class="dot"></span>
+    </button>
+    <button class="tab" id="tab-sens" data-tab="sens" role="tab" aria-selected="false" aria-controls="panel-sens" tabindex="-1">
+      <span class="num">03</span>감도 변환<span class="dot"></span>
+    </button>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <!-- ================= 01 REACTION ================= -->
+  <section class="panel active" id="panel-reaction" role="tabpanel" aria-labelledby="tab-reaction">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div class="head-left">
+            <div class="eyebrow">01 / REACTION TEST</div>
+          </div>
+          <div class="head-right">
+            <div class="seg" id="reactionMode" role="group" aria-label="측정 모드">
+              <button type="button" data-mode="5" class="active" aria-pressed="true">5회 평균</button>
+              <button type="button" data-mode="1" aria-pressed="false">단발 측정</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage" id="reactionStage" data-state="idle" tabindex="0" role="button" aria-describedby="stageSub" aria-label="반응속도 테스트. 클릭하거나 스페이스 키로 시작합니다.">
+          <span class="bracket tl"></span><span class="bracket tr"></span>
+          <span class="bracket bl"></span><span class="bracket br"></span>
+          <div class="focus-ring" aria-hidden="true"></div>
+          <div class="stage-scan" aria-hidden="true"></div>
+          <div class="stage-body">
+            <div class="stage-tag" id="stageTag">REACTION TEST</div>
+            <h2 class="stage-title" id="stageTitle" aria-live="polite">반응속도 테스트</h2>
+            <p class="stage-sub" id="stageSub">클릭하면 시작합니다. 화면이 초록빛으로 바뀌는 순간 최대한 빨리 클릭하세요.</p>
+          </div>
+          <div class="stage-foot">
+            <span id="stageHint">클릭 / 탭 · SPACE</span>
+            <span class="stage-round" id="stageRound"></span>
+          </div>
+        </div>
+
+        <div class="stage-note">
+          <b>30초</b>면 충분해요 · 5회 평균은 라운드별 기록으로 평균을 냅니다 · 기록은 이 브라우저에만 저장됩니다
+        </div>
+      </div>
+
+      <aside class="stack">
+        <div class="card tier-card" id="tierCard">
+          <div class="card-head">
+            <span class="eyebrow">CURRENT TIER</span>
+            <span class="live-dot">LIVE</span>
+          </div>
+          <div class="tier-line">
+            <span class="tier-name" id="tierName">—</span>
+            <span class="tier-en" id="tierEn">READY</span>
+          </div>
+          <div class="tier-range" id="tierRange">측정을 시작하면 티어가 표시됩니다</div>
+          <div class="meter"><span id="tierMeter"></span></div>
+          <div class="ladder" id="tierLadder" aria-hidden="true"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="eyebrow">RECORDS</span>
+            <button type="button" class="link-btn" id="resetReaction">기록 초기화</button>
+          </div>
+          <div class="stat-line"><span>최고 기록</span><strong id="bestReaction">—</strong></div>
+          <div class="stat-line"><span>세션 평균</span><strong id="sessionAvg">—</strong></div>
+          <div class="stat-line"><span>이번 시도</span><strong id="attemptCount">0회</strong></div>
+          <div class="attempts" id="attemptList" aria-live="polite"></div>
+          <button type="button" class="btn ghost sm" id="shareReaction" hidden style="margin-top:12px;width:100%">결과 텍스트 복사</button>
+        </div>
+
+        <div class="card tip-card">
+          <div class="eyebrow">HOW TO RANK</div>
+          <p>평균 <b>160ms 이하</b>면 레디언트, <b>190ms 이하</b>면 초월자, <b>220ms 이하</b>면 다이아몬드예요. 신호가 뜨기 전에 누르면 무효 처리되니 참고하세요.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= 02 FLICK ARENA ================= -->
+  <section class="panel" id="panel-flick" role="tabpanel" aria-labelledby="tab-flick">
+    <div class="card">
+      <div class="card-head">
+        <div class="head-left">
+          <div class="eyebrow">02 / FLICK ARENA</div>
+          <h2 class="panel-title">30초 플릭샷 챌린지</h2>
+        </div>
+        <div class="head-right">
+          <div class="seg" id="diffSeg" role="group" aria-label="난이도">
+            <button type="button" data-diff="easy" aria-pressed="false">쉬움</button>
+            <button type="button" data-diff="normal" class="active" aria-pressed="true">보통</button>
+            <button type="button" data-diff="hard" aria-pressed="false">어려움</button>
+          </div>
+          <button type="button" class="icon-btn" id="pauseBtn" aria-label="일시정지" hidden>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="muteBtn" aria-pressed="false" aria-label="소리 끄기">
+            <svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z" fill="currentColor" stroke="none"/>
+              <path d="M16.2 8.8a4.6 4.6 0 0 1 0 6.4M18.8 6.2a8.2 8.2 0 0 1 0 11.6"/>
+            </svg>
+            <svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z" fill="currentColor" stroke="none"/>
+              <path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="hud" aria-live="off">
+        <div class="hud-cell"><span>남은 시간</span><b id="hudTime">30.0</b></div>
+        <div class="hud-cell"><span>점수</span><b id="hudScore">0</b></div>
+        <div class="hud-cell"><span>명중률</span><b id="hudAcc">—</b></div>
+        <div class="hud-cell"><span>평균 반응</span><b id="hudAvg">—</b></div>
+        <div class="hud-cell"><span>콤보</span><b id="hudCombo">x0</b></div>
+      </div>
+
+      <div class="arena" id="arenaWrap">
+        <canvas id="arena" aria-label="플릭샷 타겟 영역"></canvas>
+        <div class="arena-overlay" id="arenaOverlay">
+          <div class="ov-intro" id="ovIntro">
+            <div class="ov-kicker">FLICK ARENA</div>
+            <h3 class="ov-title">30초 플릭샷 챌린지</h3>
+            <p class="ov-desc">타겟이 뜨면 최대한 빠르게 클릭!<br>콤보를 이어가면 점수에 보너스가 붙어요.</p>
+            <div class="ov-best">최고 점수 <b id="ovBest">0</b></div>
+            <button type="button" class="btn primary" id="startBtn">START</button>
+            <div class="ov-hint">클릭 / 터치 · SPACE로도 시작</div>
+          </div>
+          <div class="ov-count" id="ovCount" hidden>3</div>
+          <div class="ov-result" id="ovResult" hidden>
+            <div class="result-card">
+              <div class="result-eyebrow">RUN COMPLETE</div>
+              <div class="result-tier" id="resTierName">플래티넘</div>
+              <div class="result-tier-en" id="resTierEn">PLATINUM</div>
+              <div class="result-score"><span id="resScore">0</span><em>PTS</em></div>
+              <div class="result-grid">
+                <div><span>명중률</span><b id="resAcc">0%</b></div>
+                <div><span>평균 반응</span><b id="resAvg">0ms</b></div>
+                <div><span>최고 콤보</span><b id="resCombo">0</b></div>
+                <div><span>최고 점수</span><b id="resBest">0</b></div>
+              </div>
+              <div class="result-actions">
+                <button type="button" class="btn primary" id="retryBtn">다시 도전</button>
+                <button type="button" class="btn ghost" id="shareFlick">공유 텍스트 복사</button>
+              </div>
+              <div class="result-note" id="resNote"></div>
+            </div>
+          </div>
+          <div class="ov-pause" id="ovPause" hidden>
+            <div class="ov-kicker">PAUSED</div>
+            <h3 class="ov-title">일시정지</h3>
+            <p class="ov-desc">다른 탭을 보고 있었어요. 계속하려면 아래 버튼을 눌러 주세요.</p>
+            <button type="button" class="btn primary" id="resumeBtn">계속하기</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="arena-foot">
+        <span>30초 · <b id="diffLabel">보통</b> 난이도 · 콤보 보너스 최대 +100</span>
+        <span>최고 점수 <b id="bestFlick">0</b></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 03 SENSITIVITY ================= -->
+  <section class="panel" id="panel-sens" role="tabpanel" aria-labelledby="tab-sens">
+    <div class="grid-sens">
+      <div class="card">
+        <div class="card-head">
+          <span class="eyebrow">03 / SENSITIVITY</span>
+          <span class="live-dot">LIVE CALC</span>
+        </div>
+        <h2 class="panel-title">FPS 감도 변환기</h2>
+        <p class="card-desc">DPI와 인게임 감도를 넣으면 4개 게임 감도, eDPI, cm/360°를 동시에 계산합니다.</p>
+
+        <label class="field">
+          <span>기준 게임</span>
+          <select id="srcGame">
+            <option value="valorant">발로란트 (Valorant)</option>
+            <option value="cs2">카운터 스트라이크 2 (CS2)</option>
+            <option value="apex">에이펙스 레전드 (Apex Legends)</option>
+            <option value="ow2">오버워치 2 (Overwatch 2)</option>
+          </select>
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span>마우스 DPI</span>
+            <input id="dpiInput" type="number" inputmode="decimal" min="1" max="32000" step="50" value="800" />
+          </label>
+          <label class="field">
+            <span>인게임 감도</span>
+            <input id="sensInput" type="number" inputmode="decimal" min="0.001" max="100" step="0.001" value="0.4" />
+          </label>
+        </div>
+        <div class="presets" id="dpiPresets" aria-label="DPI 프리셋">
+          <button type="button" data-dpi="400">400 DPI</button>
+          <button type="button" data-dpi="800">800 DPI</button>
+          <button type="button" data-dpi="1600">1600 DPI</button>
+          <button type="button" data-dpi="3200">3200 DPI</button>
+        </div>
+
+        <div class="metric-row">
+          <div class="metric">
+            <span>eDPI</span>
+            <strong id="edpiOut">—</strong>
+            <em id="edpiGame">—</em>
+          </div>
+          <div class="metric">
+            <span>cm / 360°</span>
+            <strong id="cmOut">—</strong>
+            <em>마우스 이동 거리</em>
+          </div>
+        </div>
+
+        <p class="fine">cm/360° = 360 × 2.54 ÷ (감도 × DPI × yaw). 표준 yaw: 발로란트 0.07 · CS2/에이펙스 0.022 · 오버워치 2 0.0066. FOV 차이는 반영하지 않습니다.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="eyebrow">CONVERTED SENSITIVITY</span>
+          <span class="hint-inline">카드를 누르면 값이 복사돼요</span>
+        </div>
+        <div class="sens-grid" id="sensResults"></div>
+
+        <div class="guide">
+          <div class="guide-head">
+            <span class="eyebrow">PRO RANGE GUIDE</span>
+            <span class="guide-scale">cm/360° · 0 ↔ 80</span>
+          </div>
+          <div id="guideRows"></div>
+          <div class="guide-axis" aria-hidden="true">
+            <span></span>
+            <div class="inner"><span>0</span><span>20</span><span>40</span><span>60</span><span>80</span></div>
+            <span></span>
+          </div>
+          <div class="verdict" id="verdict">값을 입력하면 프로 감도 대역과 비교해 드려요.</div>
+          <p class="fine">프로 대역은 공개된 eDPI 설정을 바탕으로 한 근사치예요. 실제 프로 선수는 개인 취향 편차가 크니 참고용으로만 봐 주세요.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <span><b>AIM ARENA</b> · 반응속도 · 플릭샷 · 감도 변환을 한 페이지에서. 모든 기록은 내 브라우저(localStorage)에만 저장되고 서버로 전송되지 않습니다.</span>
+  <span>마우스 / 터치 지원 · 화면 갱신 속도에 따라 측정값에 오차가 있을 수 있어요.</span>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<noscript>
+  <div style="padding:20px;text-align:center;color:#e9eef6">이 페이지는 JavaScript가 필요합니다. 브라우저 설정에서 JavaScript를 켜 주세요.</div>
+</noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= helpers ================= */
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
+  var nf = new Intl.NumberFormat('ko-KR');
+  var store = {
+    get: function (k, d) {
+      try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }
+      catch (e) { return d; }
+    },
+    set: function (k, v) {
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+    },
+    del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+
+  var toastTimer = 0;
+  function toast(msg) {
+    var el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+  }
+
+  function copyText(text, okMsg) {
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '0';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      toast(ok ? (okMsg || '복사했어요!') : '복사가 안 됐어요. 길게 눌러 선택해 주세요.');
+      return ok;
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () {
+        toast(okMsg || '복사했어요!');
+      }, fallback);
+      return;
+    }
+    fallback();
+  }
+
+  /* ================= tabs ================= */
+  var tabs = $$('.tab');
+  var panels = $$('.panel');
+  var activeTab = 'reaction';
+
+  function switchTab(id) {
+    if (id === activeTab) return;
+    if (activeTab === 'reaction' && id !== 'reaction') rdAbort();
+    if (activeTab === 'flick' && id !== 'flick') {
+      if (game.state === 'countdown') cancelCountdown();
+      else if (game.state === 'running') pauseGame();
+    }
+    activeTab = id;
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('data-tab') === id;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+    });
+    panels.forEach(function (p) {
+      p.classList.toggle('active', p.id === 'panel-' + id);
+    });
+    if (id === 'flick') {
+      requestAnimationFrame(function () { fitCanvas(); drawIdleFrame(); });
+    }
+  }
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      switchTab(t.getAttribute('data-tab'));
+      if (t.blur) t.blur();
+    });
+    t.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      var i = tabs.indexOf(t);
+      var next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      next.focus();
+      switchTab(next.getAttribute('data-tab'));
+    });
+  });
+
+  /* ================= audio ================= */
+  var AudioFX = (function () {
+    var ctx = null, master = null;
+    var muted = store.get('aim-muted', false);
+
+    function ensure() {
+      if (!ctx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        try {
+          ctx = new AC();
+          master = ctx.createGain();
+          master.gain.value = 0.5;
+          master.connect(ctx.destination);
+        } catch (e) { return null; }
+      }
+      if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+      return ctx;
+    }
+    function tone(freq, dur, type, vol, delay, glideTo) {
+      if (muted) return;
+      var c = ensure();
+      if (!c) return;
+      var t0 = c.currentTime + (delay || 0);
+      var o = c.createOscillator();
+      var g = c.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, t0);
+      if (glideTo) o.frequency.exponentialRampToValueAtTime(Math.max(40, glideTo), t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol || 0.15), t0 + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g);
+      g.connect(master);
+      o.start(t0);
+      o.stop(t0 + dur + 0.03);
+    }
+    function noise(dur, vol, delay) {
+      if (muted) return;
+      var c = ensure();
+      if (!c) return;
+      var len = Math.max(1, Math.floor(c.sampleRate * dur));
+      var buf = c.createBuffer(1, len, c.sampleRate);
+      var d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+      var src = c.createBufferSource();
+      src.buffer = buf;
+      var f = c.createBiquadFilter();
+      f.type = 'highpass';
+      f.frequency.value = 1400;
+      var g = c.createGain();
+      g.gain.value = vol || 0.08;
+      src.connect(f); f.connect(g); g.connect(master);
+      src.start(c.currentTime + (delay || 0));
+    }
+    return {
+      isMuted: function () { return muted; },
+      toggle: function () {
+        muted = !muted;
+        store.set('aim-muted', muted);
+        if (!muted) { ensure(); }
+        return muted;
+      },
+      unlock: function () { ensure(); },
+      hit: function (combo) {
+        var base = 520 + Math.min(combo, 15) * 38;
+        tone(base, 0.075, 'triangle', 0.2);
+        tone(base * 2.01, 0.05, 'sine', 0.08, 0.008);
+        noise(0.04, 0.035);
+      },
+      miss: function () {
+        tone(150, 0.12, 'square', 0.1, 0, 90);
+        noise(0.05, 0.045);
+      },
+      tick: function () { tone(880, 0.055, 'square', 0.05); },
+      go: function () { tone(1320, 0.16, 'sine', 0.16); },
+      end: function () {
+        [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
+          tone(f, 0.24, 'triangle', 0.12, i * 0.09);
+        });
+      }
+    };
+  })();
+
+  /* ================= 01 reaction ================= */
+  var REACTION_TIERS = [
+    { max: 160, name: '레디언트', en: 'RADIANT', color: '#FFE27A', desc: '160ms 이하 · 프로급 반응' },
+    { max: 190, name: '초월자', en: 'ASCENDANT', color: '#00F0FF', desc: '161–190ms · 상위권 에임' },
+    { max: 220, name: '다이아몬드', en: 'DIAMOND', color: '#8FB6FF', desc: '191–220ms · 뛰어난 반응' },
+    { max: 250, name: '플래티넘', en: 'PLATINUM', color: '#9EE7D8', desc: '221–250ms · 평균 이상' },
+    { max: 300, name: '골드', en: 'GOLD', color: '#FFC24B', desc: '251–300ms · 평균권' },
+    { max: 360, name: '실버', en: 'SILVER', color: '#C3CBD6', desc: '301–360ms · 연습하면 더 빨라져요' },
+    { max: 460, name: '브론즈', en: 'BRONZE', color: '#C08A5E', desc: '361–460ms · 워밍업이 필요해요' },
+    { max: Infinity, name: '아이언', en: 'IRON', color: '#8A9099', desc: '460ms 초과 · 천천히 다시 시도' }
+  ];
+  function reactionTier(ms) {
+    for (var i = 0; i < REACTION_TIERS.length; i++) {
+      if (ms <= REACTION_TIERS[i].max) return REACTION_TIERS[i];
+    }
+    return REACTION_TIERS[REACTION_TIERS.length - 1];
+  }
+
+  // tier ladder (top 5 tiers) in the side card
+  var ladderEl = $('#tierLadder');
+  REACTION_TIERS.slice(0, 5).forEach(function (t, i) {
+    var row = document.createElement('div');
+    row.className = 'ladder-row';
+    row.setAttribute('data-tier', t.name);
+    var range = i === 0 ? '≤' + t.max + 'ms' : (REACTION_TIERS[i - 1].max + 1) + '–' + t.max + 'ms';
+    row.innerHTML =
+      '<span class="nm"><i style="color:' + t.color + '"></i>' + t.name + '</span>' +
+      '<b>' + range + '</b>';
+    ladderEl.appendChild(row);
+  });
+  function highlightLadder(ms) {
+    var cur = ms ? reactionTier(ms).name : null;
+    $$('#tierLadder .ladder-row').forEach(function (r) {
+      r.classList.toggle('on', r.getAttribute('data-tier') === cur);
+    });
+  }
+
+  var rd = { mode: 5, state: 'idle', results: [], timer: 0, signalAt: 0, fouls: 0, locked: 0 };
+
+  var stage = $('#reactionStage');
+  var stageTag = $('#stageTag');
+  var stageTitle = $('#stageTitle');
+  var stageSub = $('#stageSub');
+  var stageHint = $('#stageHint');
+  var stageRound = $('#stageRound');
+
+  function rdRender(state, title, sub, hint, tag) {
+    rd.state = state;
+    stage.setAttribute('data-state', state);
+    stageTitle.textContent = title;
+    stageSub.textContent = sub;
+    stageHint.textContent = hint;
+    if (tag) stageTag.textContent = tag;
+    if (rd.mode === 5) {
+      if (state === 'wait' || state === 'go') stageRound.textContent = (rd.results.length + 1) + ' / 5';
+      else if (state === 'round-result') stageRound.textContent = rd.results.length + ' / 5';
+      else if (state === 'idle' && rd.results.length) stageRound.textContent = rd.results.length + ' / 5';
+      else stageRound.textContent = '';
+    } else {
+      stageRound.textContent = '';
+    }
+  }
+
+  function rdIdle() {
+    clearTimeout(rd.timer);
+    var partial = rd.mode === 5 && rd.results.length > 0 && rd.results.length < 5;
+    rdRender(
+      'idle',
+      '반응속도 테스트',
+      partial ? '세션을 이어서 할 수 있어요. 클릭하면 ' + (rd.results.length + 1) + '번째 라운드가 시작됩니다.'
+              : '클릭하면 시작합니다. 화면이 초록빛으로 바뀌는 순간 최대한 빨리 클릭하세요.',
+      '클릭 / 탭 · SPACE',
+      'REACTION TEST'
+    );
+  }
+
+  function rdAbort() {
+    clearTimeout(rd.timer);
+    if (rd.state === 'wait' || rd.state === 'go') rdIdle();
+    else if (rd.state === 'early') rdIdle();
+  }
+
+  function rdStartRound() {
+    clearTimeout(rd.timer);
+    rdRender('wait', '대기 중...', '신호가 뜨면 바로 클릭! 너무 빨리 누르면 무효예요.', '준비', 'WAIT');
+    var delay = 900 + Math.random() * 2600;
+    rd.timer = setTimeout(rdFire, delay);
+  }
+
+  function rdFire() {
+    if (rd.state !== 'wait') return;
+    rd.signalAt = performance.now();
+    rdRender('go', '지금!', '클릭!', 'CLICK', 'SIGNAL');
+    if (navigator.vibrate) { try { navigator.vibrate(25); } catch (e) {} }
+  }
+
+  function updateReactionStats() {
+    var best = store.get('aim-best-reaction', null);
+    $('#bestReaction').textContent = (best === null || typeof best !== 'number') ? '—' : best + 'ms';
+    var avg = rd.results.length
+      ? Math.round(rd.results.reduce(function (a, b) { return a + b; }, 0) / rd.results.length)
+      : null;
+    $('#sessionAvg').textContent = avg === null ? '—' : avg + 'ms';
+    $('#attemptCount').textContent = rd.results.length + '회';
+    var list = $('#attemptList');
+    list.innerHTML = '';
+    rd.results.slice(-8).forEach(function (ms) {
+      var t = reactionTier(ms);
+      var chip = document.createElement('span');
+      chip.className = 'chip';
+      chip.style.setProperty('--c', t.color);
+      chip.style.borderColor = t.color;
+      chip.innerHTML = ms + '<em>ms</em>';
+      list.appendChild(chip);
+    });
+    var shareBtn = $('#shareReaction');
+    if (rd.results.length) shareBtn.hidden = false; else shareBtn.hidden = true;
+  }
+
+  function setTierCard(ms) {
+    var card = $('#tierCard');
+    if (!ms) {
+      card.style.setProperty('--tier', '#39485a');
+      $('#tierName').textContent = '—';
+      $('#tierEn').textContent = 'READY';
+      $('#tierRange').textContent = '측정을 시작하면 티어가 표시됩니다';
+      $('#tierMeter').style.width = '0%';
+      highlightLadder(null);
+      return;
+    }
+    var t = reactionTier(ms);
+    highlightLadder(ms);
+    card.style.setProperty('--tier', t.color);
+    $('#tierName').textContent = t.name;
+    $('#tierEn').textContent = t.en;
+    $('#tierRange').textContent = t.desc + ' · ' + ms + 'ms';
+    var pct = clamp((500 - ms) / (500 - 90) * 100, 5, 100);
+    $('#tierMeter').style.width = pct.toFixed(1) + '%';
+  }
+
+  function rdPress() {
+    if (rd.locked && performance.now() < rd.locked) return;
+    if (rd.state === 'idle') {
+      var partial = rd.mode === 5 && rd.results.length > 0 && rd.results.length < 5;
+      if (!partial) { rd.results = []; updateReactionStats(); }
+      rdStartRound();
+      return;
+    }
+    if (rd.state === 'wait') {
+      clearTimeout(rd.timer);
+      rd.fouls++;
+      rd.locked = performance.now() + 220;
+      rdRender('early', '너무 빨랐어요', '신호가 뜨기 전에 눌렀어요. 다시 준비할게요.', '클릭해서 다시', 'FOUL');
+      return;
+    }
+    if (rd.state === 'early') { rdStartRound(); return; }
+    if (rd.state === 'go') {
+      var ms = Math.max(1, Math.round(performance.now() - rd.signalAt));
+      rd.results.push(ms);
+      var t = reactionTier(ms);
+      var best = store.get('aim-best-reaction', null);
+      var isNew = (best === null || typeof best !== 'number' || ms < best);
+      if (isNew) store.set('aim-best-reaction', ms);
+      updateReactionStats();
+      setTierCard(ms);
+
+      if (rd.mode === 5 && rd.results.length < 5) {
+        rd.locked = performance.now() + 220;
+        rdRender('round-result', ms + 'ms', t.name + ' · ' + t.en + (isNew ? ' · NEW RECORD' : ''), '클릭 / 탭하면 다음 라운드', 'ROUND ' + rd.results.length);
+      } else {
+        var avg = Math.round(rd.results.reduce(function (a, b) { return a + b; }, 0) / rd.results.length);
+        var at = reactionTier(avg);
+        rd.locked = performance.now() + 220;
+        rdRender('session-done', avg + 'ms', '평균 ' + rd.results.length + '회 · ' + at.name + ' (' + at.en + ')', '클릭 / 탭하면 새 세션', 'AVERAGE');
+        setTierCard(avg);
+      }
+      return;
+    }
+    if (rd.state === 'round-result') { rdStartRound(); return; }
+    if (rd.state === 'session-done') {
+      rd.results = [];
+      updateReactionStats();
+      setTierCard(null);
+      rdStartRound();
+      return;
+    }
+  }
+
+  stage.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    try { stage.focus({ preventScroll: true }); } catch (err) { stage.focus(); }
+    rdPress();
+  });
+  stage.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  $$('#reactionMode button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var m = parseInt(btn.getAttribute('data-mode'), 10);
+      if (m === rd.mode) return;
+      rd.mode = m;
+      $$('#reactionMode button').forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      clearTimeout(rd.timer);
+      rd.results = [];
+      updateReactionStats();
+      setTierCard(null);
+      rdIdle();
+    });
+  });
+
+  $('#resetReaction').addEventListener('click', function () {
+    store.del('aim-best-reaction');
+    rd.results = [];
+    clearTimeout(rd.timer);
+    updateReactionStats();
+    setTierCard(null);
+    rdIdle();
+    toast('반응속도 기록을 지웠어요.');
+  });
+
+  $('#shareReaction').addEventListener('click', function () {
+    if (!rd.results.length) return;
+    var avg = Math.round(rd.results.reduce(function (a, b) { return a + b; }, 0) / rd.results.length);
+    var t = reactionTier(avg);
+    var best = store.get('aim-best-reaction', null);
+    var url = location.href.split('#')[0];
+    copyText(
+      '🎯 AIM ARENA — 반응속도 테스트\n' +
+      '평균 ' + avg + 'ms · ' + t.name + ' (' + t.en + ')\n' +
+      '최고 기록 ' + (best === null ? avg : best) + 'ms\n' +
+      '나도 해보기 → ' + url,
+      '결과 텍스트를 복사했어요!'
+    );
+  });
+
+  updateReactionStats();
+  rdIdle();
+
+  /* ================= 02 flick arena ================= */
+  var GAME_SECONDS = 30;
+
+  var FLICK_TIERS = [
+    { name: '레디언트', en: 'RADIANT', color: '#FFE27A' },
+    { name: '초월자', en: 'ASCENDANT', color: '#00F0FF' },
+    { name: '다이아몬드', en: 'DIAMOND', color: '#8FB6FF' },
+    { name: '플래티넘', en: 'PLATINUM', color: '#9EE7D8' },
+    { name: '골드', en: 'GOLD', color: '#FFC24B' },
+    { name: '실버', en: 'SILVER', color: '#C3CBD6' },
+    { name: '브론즈', en: 'BRONZE', color: '#C08A5E' }
+  ];
+  var FLICK_THRESHOLDS = {
+    easy:   [12500, 10600, 8700, 6800, 4800, 2600],
+    normal: [10800, 9100, 7400, 5700, 4000, 2200],
+    hard:   [9000, 7600, 6200, 4800, 3400, 1900]
+  };
+  var DIFF_LABEL = { easy: '쉬움', normal: '보통', hard: '어려움' };
+  var DIFF_RADIUS = { easy: 42, normal: 31, hard: 21 };
+
+  function flickTier(score, diff) {
+    var th = FLICK_THRESHOLDS[diff] || FLICK_THRESHOLDS.normal;
+    for (var i = 0; i < th.length; i++) {
+      if (score >= th[i]) return FLICK_TIERS[i];
+    }
+    return FLICK_TIERS[FLICK_TIERS.length - 1];
+  }
+
+  var canvas = $('#arena');
+  var ctx = canvas.getContext('2d');
+  var W = 0, H = 0, bgGrad = null;
+
+  var game = {
+    state: 'idle',
+    diff: store.get('aim-diff', 'normal'),
+    score: 0, hits: 0, misses: 0, combo: 0, maxCombo: 0, sumRt: 0,
+    timeLeft: GAME_SECONDS, target: null,
+    raf: 0, lastT: 0, countTimer: 0,
+    particles: [], floaters: [], ripples: []
+  };
+  if (!DIFF_LABEL[game.diff]) game.diff = 'normal';
+
+  function bestKey(diff) { return 'aim-best-flick-' + diff; }
+  function getBest(diff) {
+    var v = store.get(bestKey(diff), 0);
+    return typeof v === 'number' ? v : 0;
+  }
+
+  function fitCanvas() {
+    var rect = canvas.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = rect.width;
+    H = rect.height;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    bgGrad = ctx.createRadialGradient(W / 2, H * 0.48, 12, W / 2, H * 0.48, Math.max(W, H) * 0.8);
+    bgGrad.addColorStop(0, '#0c1520');
+    bgGrad.addColorStop(0.55, '#070b11');
+    bgGrad.addColorStop(1, '#04060a');
+    if (game.target) {
+      game.target.r = targetRadius();
+      game.target.x = clamp(game.target.x, game.target.r + 8, W - game.target.r - 8);
+      game.target.y = clamp(game.target.y, game.target.r + 8, H - game.target.r - 8);
+    }
+    if (game.state === 'idle') drawIdleFrame();
+  }
+
+  function targetRadius() {
+    var scale = clamp(Math.min(W, H) / 480, 0.78, 1.12);
+    return Math.round(clamp(DIFF_RADIUS[game.diff] * scale, 18, 62));
+  }
+
+  function drawIdleFrame() {
+    if (!W || !H) return;
+    ctx.clearRect(0, 0, W, H);
+    paintBackdrop(0.10);
+    // idle crosshair
+    ctx.save();
+    ctx.translate(W / 2, H / 2);
+    ctx.strokeStyle = 'rgba(0,240,255,0.14)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-52, 0); ctx.lineTo(-14, 0);
+    ctx.moveTo(14, 0); ctx.lineTo(52, 0);
+    ctx.moveTo(0, -52); ctx.lineTo(0, -14);
+    ctx.moveTo(0, 14); ctx.lineTo(0, 52);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,70,85,0.55)';
+    ctx.beginPath(); ctx.arc(0, 0, 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // standby target silhouette (behind the intro overlay)
+    var R = Math.min(W, H) * 0.19;
+    ctx.save();
+    ctx.translate(W / 2, H / 2);
+    ctx.shadowColor = 'rgba(255,70,85,0.45)';
+    ctx.shadowBlur = 34;
+    ctx.strokeStyle = 'rgba(255,70,85,0.46)';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(0,240,255,0.26)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.56, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([4, 8]);
+    ctx.strokeStyle = 'rgba(134,149,168,0.26)';
+    ctx.beginPath();
+    ctx.moveTo(-R * 1.38, 0); ctx.lineTo(-R * 0.72, 0);
+    ctx.moveTo(R * 0.72, 0); ctx.lineTo(R * 1.38, 0);
+    ctx.moveTo(0, -R * 1.38); ctx.lineTo(0, -R * 0.72);
+    ctx.moveTo(0, R * 0.72); ctx.lineTo(0, R * 1.38);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  function paintBackdrop(gridAlpha) {
+    ctx.fillStyle = bgGrad || '#05070a';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(0,240,255,' + (gridAlpha === undefined ? 0.055 : gridAlpha) + ')';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (var x = 0; x < W; x += 48) { ctx.moveTo(Math.floor(x) + 0.5, 0); ctx.lineTo(Math.floor(x) + 0.5, H); }
+    for (var y = 0; y < H; y += 48) { ctx.moveTo(0, Math.floor(y) + 0.5); ctx.lineTo(W, Math.floor(y) + 0.5); }
+    ctx.stroke();
+  }
+
+  function updateHUD() {
+    var shots = game.hits + game.misses;
+    $('#hudTime').textContent = Math.max(0, game.timeLeft).toFixed(1);
+    $('#hudScore').textContent = nf.format(game.score);
+    $('#hudAcc').textContent = shots ? Math.round(game.hits / shots * 100) + '%' : '—';
+    $('#hudAvg').textContent = game.hits ? Math.round(game.sumRt / game.hits) + 'ms' : '—';
+    var comboEl = $('#hudCombo');
+    comboEl.textContent = 'x' + game.combo;
+    comboEl.classList.toggle('hot', game.combo >= 5);
+    var timeCell = $('#hudTime').parentElement;
+    timeCell.classList.toggle('warn', game.state === 'running' && game.timeLeft <= 5);
+    $('#pauseBtn').hidden = !(game.state === 'running');
+  }
+
+  function spawnTarget() {
+    var r = targetRadius();
+    var pad = r + 20;
+    var prev = game.target;
+    var x = 0, y = 0, tries = 0;
+    var minDist = Math.min(W, H) * 0.26;
+    do {
+      x = pad + Math.random() * Math.max(1, W - pad * 2);
+      y = pad + Math.random() * Math.max(1, H - pad * 2);
+      tries++;
+    } while (prev && Math.hypot(x - prev.x, y - prev.y) < minDist && tries < 40);
+    game.target = { x: x, y: y, r: r, born: performance.now() };
+  }
+
+  function burst(x, y, color, n) {
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2;
+      var sp = 70 + Math.random() * 300;
+      game.particles.push({
+        x: x, y: y,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        life: 0.35 + Math.random() * 0.35,
+        max: 0.7,
+        size: 1.5 + Math.random() * 3,
+        color: color
+      });
+    }
+  }
+
+  function addFloater(x, y, text, color, size) {
+    game.floaters.push({ x: x, y: y, text: text, color: color, life: 0.85, max: 0.85, size: size || 16 });
+  }
+
+  function updateEffects(dt) {
+    var i, p;
+    for (i = game.particles.length - 1; i >= 0; i--) {
+      p = game.particles[i];
+      p.life -= dt;
+      if (p.life <= 0) { game.particles.splice(i, 1); continue; }
+      p.vy += 420 * dt;
+      p.vx *= (1 - 2.2 * dt);
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+    }
+    for (i = game.floaters.length - 1; i >= 0; i--) {
+      p = game.floaters[i];
+      p.life -= dt;
+      p.y -= 46 * dt;
+      if (p.life <= 0) game.floaters.splice(i, 1);
+    }
+    for (i = game.ripples.length - 1; i >= 0; i--) {
+      p = game.ripples[i];
+      p.life -= dt;
+      if (p.life <= 0) game.ripples.splice(i, 1);
+    }
+  }
+
+  function drawTarget(t, ts) {
+    var age = (ts - t.born) / 1000;
+    var k = clamp(age / 0.11, 0, 1);
+    var scale = 0.72 + 0.28 * k;
+    var r = t.r * scale * (1 + Math.sin(ts / 190) * 0.015);
+    ctx.save();
+    ctx.translate(t.x, t.y);
+
+    ctx.shadowColor = 'rgba(255,70,85,0.85)';
+    ctx.shadowBlur = 22;
+    ctx.strokeStyle = '#FF4655';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    var g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+    g.addColorStop(0, 'rgba(255,70,85,0.30)');
+    g.addColorStop(0.68, 'rgba(255,70,85,0.07)');
+    g.addColorStop(1, 'rgba(255,70,85,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+
+    ctx.strokeStyle = 'rgba(0,240,255,0.85)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.56, 0, Math.PI * 2); ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.lineWidth = 1;
+    for (var i = 0; i < 4; i++) {
+      var a = i * Math.PI / 2 + Math.PI / 4;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * r * 0.74, Math.sin(a) * r * 0.74);
+      ctx.lineTo(Math.cos(a) * r * 0.94, Math.sin(a) * r * 0.94);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(0, 0, Math.max(2, r * 0.12), 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawEffects() {
+    var i, p;
+    for (i = 0; i < game.ripples.length; i++) {
+      p = game.ripples[i];
+      var k = 1 - p.life / p.max;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r + k * p.r * 1.5, 0, Math.PI * 2);
+      ctx.strokeStyle = p.color;
+      ctx.globalAlpha = (1 - k) * 0.7;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    for (i = 0; i < game.particles.length; i++) {
+      p = game.particles[i];
+      ctx.globalAlpha = clamp(p.life / p.max, 0, 1);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+    }
+    ctx.globalAlpha = 1;
+    for (i = 0; i < game.floaters.length; i++) {
+      p = game.floaters[i];
+      ctx.globalAlpha = clamp(p.life / p.max, 0, 1);
+      ctx.fillStyle = p.color;
+      ctx.font = '800 ' + p.size + 'px ui-monospace, "SF Mono", Menlo, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = p.color;
+      ctx.shadowBlur = 12;
+      ctx.fillText(p.text, p.x, p.y);
+      ctx.shadowBlur = 0;
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function render(ts) {
+    ctx.clearRect(0, 0, W, H);
+    paintBackdrop();
+    if (game.target) drawTarget(game.target, ts);
+    drawEffects();
+  }
+
+  function loop(ts) {
+    if (game.state !== 'running') return;
+    var dt = clamp((ts - game.lastT) / 1000, 0, 0.05);
+    game.lastT = ts;
+    game.timeLeft -= dt;
+    if (game.timeLeft <= 0) {
+      game.timeLeft = 0;
+      updateHUD();
+      render(ts);
+      endGame();
+      return;
+    }
+    updateEffects(dt);
+    updateHUD();
+    render(ts);
+    game.raf = requestAnimationFrame(loop);
+  }
+
+  function showOverlay(which) {
+    $('#arenaOverlay').hidden = false;
+    $('#arenaOverlay').setAttribute('data-mode', which);
+    var map = { intro: '#ovIntro', count: '#ovCount', result: '#ovResult', pause: '#ovPause' };
+    Object.keys(map).forEach(function (k) {
+      $(map[k]).hidden = (k !== which);
+    });
+  }
+  function hideOverlay() {
+    $('#arenaOverlay').hidden = true;
+    ['#ovIntro', '#ovCount', '#ovResult', '#ovPause'].forEach(function (sel) { $(sel).hidden = true; });
+  }
+
+  function refreshBest() {
+    var b = getBest(game.diff);
+    $('#bestFlick').textContent = nf.format(b);
+    $('#ovBest').textContent = nf.format(b);
+    $('#diffLabel').textContent = DIFF_LABEL[game.diff];
+  }
+
+  function resetRun() {
+    game.score = 0; game.hits = 0; game.misses = 0;
+    game.combo = 0; game.maxCombo = 0; game.sumRt = 0;
+    game.timeLeft = GAME_SECONDS;
+    game.target = null;
+    game.particles = []; game.floaters = []; game.ripples = [];
+    updateHUD();
+  }
+
+  function cancelCountdown() {
+    clearTimeout(game.countTimer);
+    if (game.state === 'countdown') {
+      game.state = 'idle';
+      showOverlay('intro');
+      updateHUD();
+      drawIdleFrame();
+    }
+  }
+
+  function startGame() {
+    AudioFX.unlock();
+    clearTimeout(game.countTimer);
+    cancelAnimationFrame(game.raf);
+    resetRun();
+    game.state = 'countdown';
+    showOverlay('count');
+    var el = $('#ovCount');
+    var n = 3;
+    el.hidden = false;
+    el.textContent = '3';
+    el.classList.remove('pop');
+    void el.offsetWidth;
+    el.classList.add('pop');
+    AudioFX.tick();
+
+    function step() {
+      if (game.state !== 'countdown') return;
+      n--;
+      if (n > 0) {
+        el.textContent = String(n);
+        el.classList.remove('pop');
+        void el.offsetWidth;
+        el.classList.add('pop');
+        AudioFX.tick();
+        game.countTimer = setTimeout(step, 600);
+      } else {
+        el.textContent = 'GO';
+        el.classList.remove('pop');
+        void el.offsetWidth;
+        el.classList.add('pop');
+        AudioFX.go();
+        game.countTimer = setTimeout(function () {
+          if (game.state !== 'countdown') return;
+          hideOverlay();
+          beginRun();
+        }, 420);
+      }
+    }
+    game.countTimer = setTimeout(step, 600);
+  }
+
+  function beginRun() {
+    game.state = 'running';
+    game.lastT = performance.now();
+    fitCanvas();
+    spawnTarget();
+    updateHUD();
+    game.raf = requestAnimationFrame(loop);
+  }
+
+  function pauseGame() {
+    if (game.state !== 'running') return;
+    game.state = 'paused';
+    cancelAnimationFrame(game.raf);
+    updateHUD();
+    showOverlay('pause');
+  }
+
+  function resumeGame() {
+    if (game.state !== 'paused') return;
+    hideOverlay();
+    game.state = 'running';
+    game.lastT = performance.now();
+    updateHUD();
+    game.raf = requestAnimationFrame(loop);
+  }
+
+  function endGame() {
+    cancelAnimationFrame(game.raf);
+    game.state = 'ended';
+    game.target = null;
+    updateHUD();
+    if (W && H) { ctx.clearRect(0, 0, W, H); paintBackdrop(); }
+    AudioFX.end();
+
+    var shots = game.hits + game.misses;
+    var acc = shots ? Math.round(game.hits / shots * 100) : 0;
+    var avg = game.hits ? Math.round(game.sumRt / game.hits) : 0;
+    var tier = flickTier(game.score, game.diff);
+    var best = getBest(game.diff);
+    var isNew = game.score > best;
+    if (isNew) store.set(bestKey(game.diff), game.score);
+    var bestNow = Math.max(best, game.score);
+
+    $('#resTierName').textContent = tier.name;
+    $('#resTierName').style.color = tier.color;
+    $('#resTierEn').textContent = tier.en;
+    $('#resScore').textContent = nf.format(game.score);
+    $('#resAcc').textContent = acc + '%';
+    $('#resAvg').textContent = avg + 'ms';
+    $('#resCombo').textContent = 'x' + game.maxCombo;
+    $('#resBest').textContent = nf.format(bestNow);
+    var note = $('#resNote');
+    if (isNew) {
+      note.textContent = 'NEW RECORD — 신기록!';
+      note.classList.remove('muted');
+    } else {
+      note.textContent = '최고 점수까지 ' + nf.format(Math.max(0, bestNow - game.score)) + '점';
+      note.classList.add('muted');
+    }
+    $('#diffLabel').textContent = DIFF_LABEL[game.diff];
+    $('#bestFlick').textContent = nf.format(bestNow);
+    $('#ovBest').textContent = nf.format(bestNow);
+    showOverlay('result');
+  }
+
+  function hitTarget(ev) {
+    var t = game.target;
+    var now = performance.now();
+    var rt = Math.max(1, now - t.born);
+    var pts = 100 + Math.min(game.combo + 1, 10) * 10;
+    game.hits++;
+    game.combo++;
+    game.maxCombo = Math.max(game.maxCombo, game.combo);
+    game.sumRt += rt;
+    game.score += pts;
+
+    AudioFX.hit(game.combo);
+    burst(t.x, t.y, '#00F0FF', 16);
+    game.ripples.push({ x: t.x, y: t.y, r: t.r * 0.5, life: 0.32, max: 0.32, color: 'rgba(0,240,255,0.9)' });
+    addFloater(t.x, t.y - t.r - 10, '+' + pts, '#00F0FF', 16 + Math.min(game.combo, 8) * 1.2);
+    if (game.combo >= 3) addFloater(t.x, t.y - t.r - 34, game.combo + ' COMBO', '#FF4655', 14);
+    spawnTarget();
+    updateHUD();
+  }
+
+  function missClick(x, y) {
+    game.misses++;
+    game.combo = 0;
+    AudioFX.miss();
+    game.ripples.push({ x: x, y: y, r: 10, life: 0.3, max: 0.3, color: 'rgba(255,70,85,0.8)' });
+    addFloater(x, y - 12, 'MISS', '#FF4655', 15);
+    updateHUD();
+  }
+
+  canvas.addEventListener('pointerdown', function (e) {
+    if (game.state !== 'running') return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    var rect = canvas.getBoundingClientRect();
+    var x = e.clientX - rect.left;
+    var y = e.clientY - rect.top;
+    var t = game.target;
+    if (!t) return;
+    var dist = Math.hypot(x - t.x, y - t.y);
+    var tolerance = e.pointerType === 'touch' ? 7 : 2;
+    if (dist <= t.r + tolerance) hitTarget(e);
+    else missClick(x, y);
+  });
+  canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  $('#startBtn').addEventListener('click', startGame);
+  $('#retryBtn').addEventListener('click', startGame);
+  $('#resumeBtn').addEventListener('click', resumeGame);
+  $('#pauseBtn').addEventListener('click', function () {
+    if (game.state === 'running') pauseGame();
+    else if (game.state === 'paused') resumeGame();
+  });
+
+  $('#shareFlick').addEventListener('click', function () {
+    var shots = game.hits + game.misses;
+    var acc = shots ? Math.round(game.hits / shots * 100) : 0;
+    var avg = game.hits ? Math.round(game.sumRt / game.hits) : 0;
+    var tier = flickTier(game.score, game.diff);
+    var url = location.href.split('#')[0];
+    copyText(
+      '🎯 AIM ARENA — 30초 플릭샷 챌린지\n' +
+      '난이도 ' + DIFF_LABEL[game.diff] + ' · ' + nf.format(game.score) + '점 · ' + tier.name + '\n' +
+      '명중률 ' + acc + '% · 평균 반응 ' + avg + 'ms · 최고 콤보 x' + game.maxCombo + '\n' +
+      '나도 해보기 → ' + url,
+      '공유 텍스트를 복사했어요!'
+    );
+  });
+
+  $$('#diffSeg button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (game.state === 'running' || game.state === 'countdown' || game.state === 'paused') {
+        toast('게임 중에는 난이도를 바꿀 수 없어요.');
+        return;
+      }
+      var d = btn.getAttribute('data-diff');
+      if (!DIFF_LABEL[d]) return;
+      game.diff = d;
+      store.set('aim-diff', d);
+      $$('#diffSeg button').forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      refreshBest();
+      fitCanvas();
+      if (game.state === 'ended') { game.state = 'idle'; }
+      drawIdleFrame();
+      if (game.state === 'idle') showOverlay('intro');
+    });
+  });
+
+  var muteBtn = $('#muteBtn');
+  function syncMute() {
+    var m = AudioFX.isMuted();
+    muteBtn.setAttribute('aria-pressed', m ? 'true' : 'false');
+    muteBtn.setAttribute('aria-label', m ? '소리 켜기' : '소리 끄기');
+  }
+  muteBtn.addEventListener('click', function () {
+    var m = AudioFX.toggle();
+    syncMute();
+    toast(m ? '소리를 껐어요.' : '소리를 켰어요.');
+  });
+  syncMute();
+
+  $$('#diffSeg button').forEach(function (b) {
+    if (b.getAttribute('data-diff') === game.diff) {
+      b.classList.add('active');
+      b.setAttribute('aria-pressed', 'true');
+    } else {
+      b.classList.remove('active');
+      b.setAttribute('aria-pressed', 'false');
+    }
+  });
+  refreshBest();
+  updateHUD();
+  showOverlay('intro');
+
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(function () { fitCanvas(); });
+    ro.observe(canvas);
+  }
+  window.addEventListener('resize', fitCanvas);
+
+  /* ================= 03 sensitivity ================= */
+  var GAMES = {
+    valorant: { name: '발로란트', short: 'VAL', yaw: 0.07, pro: [240, 400], accent: '#FF4655' },
+    cs2:      { name: '카운터 스트라이크 2', short: 'CS2', yaw: 0.022, pro: [600, 1200], accent: '#F0A500' },
+    apex:     { name: '에이펙스 레전드', short: 'APEX', yaw: 0.022, pro: [800, 1600], accent: '#DA292A' },
+    ow2:      { name: '오버워치 2', short: 'OW2', yaw: 0.0066, pro: [2400, 5600], accent: '#F99E1A' }
+  };
+  var GAME_ORDER = ['valorant', 'cs2', 'apex', 'ow2'];
+
+  var srcGameEl = $('#srcGame');
+  var dpiEl = $('#dpiInput');
+  var sensEl = $('#sensInput');
+  var lastValues = {};
+
+  function fmtSens(v) {
+    if (!isFinite(v) || v <= 0) return '—';
+    if (v >= 100) return v.toFixed(1);
+    if (v >= 10) return v.toFixed(2);
+    return v.toFixed(3);
+  }
+  function cm360Of(sens, dpi, yaw) {
+    if (!(sens > 0) || !(dpi > 0) || !(yaw > 0)) return null;
+    return (360 * 2.54) / (sens * dpi * yaw);
+  }
+  function proCmRange(key) {
+    var g = GAMES[key];
+    var lo = cm360Of(g.pro[1], 1, g.yaw); // higher eDPI = shorter cm
+    var hi = cm360Of(g.pro[0], 1, g.yaw);
+    return { lo: lo, hi: hi };
+  }
+
+  GAME_ORDER.forEach(function (key) {
+    var g = GAMES[key];
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sens-card';
+    btn.setAttribute('data-game', key);
+    btn.innerHTML =
+      '<span class="sc-game"><i style="background:' + g.accent + ';color:' + g.accent + '"></i><span class="sc-full">' + g.name + '</span><span class="sc-mini">' + g.short + '</span></span>' +
+      '<span class="sc-val">—</span>' +
+      '<span class="sc-sub">— eDPI</span>' +
+      '<span class="sc-badge" hidden>기준</span>';
+    btn.addEventListener('click', function () {
+      var v = lastValues[key];
+      if (!v) return;
+      copyText(fmtSens(v), g.name + ' 감도 ' + fmtSens(v) + ' 복사했어요!');
+    });
+    $('#sensResults').appendChild(btn);
+  });
+
+  GAME_ORDER.forEach(function (key) {
+    var g = GAMES[key];
+    var row = document.createElement('div');
+    row.className = 'guide-row';
+    row.innerHTML =
+      '<span class="gr-name">' + g.short + '</span>' +
+      '<div class="gr-track"><span class="gr-band" style="--c:' + g.accent + '"></span><span class="gr-mark"></span></div>' +
+      '<span class="gr-cm">—</span>';
+    $('#guideRows').appendChild(row);
+  });
+
+  function renderGuide(cm) {
+    var rows = $$('#guideRows .guide-row');
+    GAME_ORDER.forEach(function (key, i) {
+      var row = rows[i];
+      var band = row.querySelector('.gr-band');
+      var marker = row.querySelector('.gr-mark');
+      var label = row.querySelector('.gr-cm');
+      var r = proCmRange(key);
+      var left = clamp(r.lo / 80 * 100, 0, 100);
+      var right = clamp(r.hi / 80 * 100, 0, 100);
+      band.style.left = left + '%';
+      band.style.width = Math.max(1, right - left) + '%';
+      label.textContent = Math.round(r.lo) + '–' + Math.round(r.hi) + 'cm';
+      if (cm) {
+        marker.classList.add('on');
+        marker.style.left = clamp(cm / 80 * 100, 0, 100) + '%';
+      } else {
+        marker.classList.remove('on');
+      }
+    });
+
+    var verdict = $('#verdict');
+    verdict.classList.remove('good', 'warn');
+    if (!cm) {
+      verdict.textContent = '값을 입력하면 프로 감도 대역과 비교해 드려요.';
+      return;
+    }
+    var inside = GAME_ORDER.filter(function (k) {
+      var r = proCmRange(k);
+      return cm >= r.lo && cm <= r.hi;
+    });
+    if (inside.length) {
+      verdict.classList.add('good');
+      verdict.textContent = '프로 ' + inside.map(function (k) { return GAMES[k].short; }).join(' · ') +
+        ' 대역 안이에요 — ' + cm.toFixed(1) + 'cm/360°';
+    } else if (cm < 25) {
+      verdict.classList.add('warn');
+      verdict.textContent = '프로 대역보다 빠른(고감도) 편이에요 — ' + cm.toFixed(1) + 'cm/360°';
+    } else {
+      verdict.classList.add('warn');
+      verdict.textContent = '프로 대역보다 느린(저감도) 편이에요 — ' + cm.toFixed(1) + 'cm/360°';
+    }
+  }
+
+  function updateSens(save) {
+    var srcKey = srcGameEl.value;
+    var src = GAMES[srcKey] || GAMES.valorant;
+    var dpi = parseFloat(dpiEl.value);
+    var sens = parseFloat(sensEl.value);
+    if (!isFinite(dpi)) dpi = 0;
+    if (!isFinite(sens)) sens = 0;
+    dpi = clamp(dpi, 0, 32000);
+    sens = clamp(sens, 0, 1000);
+    var valid = dpi > 0 && sens > 0;
+
+    lastValues = {};
+    $$('#sensResults .sens-card').forEach(function (card) {
+      var key = card.getAttribute('data-game');
+      var g = GAMES[key];
+      var converted = valid ? sens * src.yaw / g.yaw : null;
+      lastValues[key] = converted;
+      card.querySelector('.sc-val').textContent = converted ? fmtSens(converted) : '—';
+      card.querySelector('.sc-sub').textContent = converted ? nf.format(Math.round(dpi * converted)) + ' eDPI' : '— eDPI';
+      card.classList.toggle('active', key === srcKey);
+      card.querySelector('.sc-badge').hidden = (key !== srcKey);
+    });
+
+    var edpi = valid ? Math.round(dpi * sens) : null;
+    $('#edpiOut').textContent = edpi === null ? '—' : nf.format(edpi);
+    $('#edpiGame').textContent = edpi === null ? '—' : src.name + ' 기준';
+
+    var cm = valid ? cm360Of(sens, dpi, src.yaw) : null;
+    $('#cmOut').textContent = cm === null ? '—' : cm.toFixed(1);
+    renderGuide(cm);
+
+    if (save && valid) {
+      store.set('aim-sens', { dpi: dpiEl.value, game: srcKey, sens: sensEl.value });
+    }
+  }
+
+  var savedSens = store.get('aim-sens', null);
+  if (savedSens && typeof savedSens === 'object') {
+    if (GAMES[savedSens.game]) srcGameEl.value = savedSens.game;
+    if (savedSens.dpi !== undefined) dpiEl.value = savedSens.dpi;
+    if (savedSens.sens !== undefined) sensEl.value = savedSens.sens;
+  }
+
+  srcGameEl.addEventListener('change', function () { updateSens(true); });
+  dpiEl.addEventListener('input', function () { updateSens(true); });
+  sensEl.addEventListener('input', function () { updateSens(true); });
+  dpiEl.addEventListener('change', function () { updateSens(true); });
+  sensEl.addEventListener('change', function () { updateSens(true); });
+
+  $$('#dpiPresets button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      dpiEl.value = b.getAttribute('data-dpi');
+      updateSens(true);
+      toast(b.getAttribute('data-dpi') + ' DPI로 설정했어요.');
+    });
+  });
+
+  updateSens(false);
+
+  /* ================= global keys & visibility ================= */
+  document.addEventListener('keydown', function (e) {
+    if (e.repeat) return;
+    var tag = (document.activeElement && document.activeElement.tagName) || '';
+    var typing = tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || tag === 'BUTTON';
+    if (activeTab === 'reaction') {
+      if (e.code !== 'Space' && e.code !== 'Enter') return;
+      if (typing) return;
+      e.preventDefault();
+      rdPress();
+      return;
+    }
+    if (activeTab === 'flick') {
+      if (e.code === 'Space' || e.code === 'Enter') {
+        if (typing) return;
+        if (game.state === 'idle' || game.state === 'ended') { e.preventDefault(); startGame(); }
+        else if (game.state === 'paused') { e.preventDefault(); resumeGame(); }
+        return;
+      }
+      if (e.key === 'Escape') {
+        if (game.state === 'running') { e.preventDefault(); pauseGame(); }
+        else if (game.state === 'paused') { e.preventDefault(); resumeGame(); }
+      }
+    }
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      if (activeTab === 'reaction') rdAbort();
+      if (activeTab === 'flick') {
+        if (game.state === 'countdown') cancelCountdown();
+        else pauseGame();
+      }
+    }
+  });
+
+  // initial canvas paint (tab may be hidden until activated)
+  requestAnimationFrame(function () {
+    fitCanvas();
+    drawIdleFrame();
+  });
+})();
+</script>
+</body>
+</html>
